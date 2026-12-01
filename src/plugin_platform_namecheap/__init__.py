@@ -39,7 +39,7 @@ from liminal_libs.machines.plugin import MachinePlugin
 
 try:  # who asks a hook, handed over in so many words (liminal-libs 1.66.0's apps/asking.py)
     from liminal_libs.apps import asking
-except ImportError:  # an older library hands no one over: every status is its page's, as before
+except ImportError:  # a library below the floor (1.66.0) names no one: no status is its page's there (0.3.9)
     asking = None
 
 from . import apis as cards
@@ -87,16 +87,15 @@ def for_its_page() -> bool:
     there (GET /api/machines/namecheap and its other reads for the page), so a program's read and the platform's own
     are told from the page's: they get the status without what only the page asks (domains, hosts, balance: read with
     the account's key; the user, 2026-11-26, "Page-only"). The command line names its page for its status
-    (as_its_page). A liminal-libs before 1.66.0 names no asker at all: there every status is whole, as before."""
-    if asking is None:
-        return True
-    return asking.asker() == asking.PAGE
+    (as_its_page). The plugin needs liminal-libs 1.66.0, which names who asks (the user, 2026-12-01: "Raise floor to
+    1.66.0"): were the module missing, no status would be its page's, not even one the page asks."""
+    return asking is not None and asking.asker() == asking.PAGE
 
 
 def as_its_page():
     """The block asked as its page asks (asking.PAGE), the asker before put back after it: the command line's status
-    (0.3.9), which prints what the page draws, though the shell it runs in names no one. Nothing with a liminal-libs
-    before 1.66.0, where every status is whole."""
+    (0.3.9), which prints what the page draws, though the shell it runs in names no one. Nothing where the asking
+    module is missing (a library below the floor, 1.66.0): no status is its page's there."""
     return asking.asking(asking.PAGE) if asking is not None else contextlib.nullcontext()
 
 

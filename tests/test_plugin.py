@@ -5,6 +5,7 @@ command line."""
 from __future__ import annotations
 
 import json
+import pathlib
 import time
 
 import pytest
@@ -30,6 +31,13 @@ def from_its_page():
     it (0.3.9: a status that names no one is not its page's). Who else asks, and what they get: test_who_asks.py."""
     with as_its_page():
         yield
+
+
+def test_it_needs_the_library_that_names_who_asks():
+    """0.3.9 (the user, 2026-12-01: "Raise floor to 1.66.0"): liminal-libs 1.66.0's apps/asking.py names who asks a
+    hook, which tells its page's status from any other's: pyproject's floor."""
+    pyproject = (pathlib.Path(cli.__file__).resolve().parents[2] / "pyproject.toml").read_text(encoding="utf-8")
+    assert 'dependencies = ["liminal-libs>=1.66.0"]' in pyproject
 
 
 def test_nothing_set_is_not_valid_and_names_the_variables(made):

@@ -134,7 +134,8 @@ no zone's records, none of the page's tables, forms or actions, and a summary th
 line says where they are. The page's status holds them all. Since 0.3.9 a status that names no one holds none of
 them either: liminal-platform 0.42.2 names its page on `GET /api/machines/namecheap` when its login shows you there,
 so a program on this PC reading that route gets what another plugin gets, and the command line names its page for
-`status`. The platform's check rests on its login's word that your browser is signed in, and a local login signs
+`status`. It needs liminal-libs 1.66.0 or newer, which names who asks: were that missing, no status would be its
+page's. The platform's check rests on its login's word that your browser is signed in, and a local login signs
 `secret` and `default` in with no password: it does not stop a program on this PC that signs itself in.
 
 ## From the command line

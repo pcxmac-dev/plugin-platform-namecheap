@@ -213,10 +213,9 @@ def test_a_status_another_plugin_or_no_one_asks_holds_no_domain_record_or_balanc
         assert "its page" in told["summary"] and len(fake.requests) == sent  # nothing sent to answer it
 
 
-def test_only_an_ask_that_names_its_page_is_its_page_s(monkeypatch):
+def test_only_an_ask_that_names_its_page_is_its_page_s():
     """0.3.9 (Monday list item 7): for_its_page is true for an ask naming its page (asking.PAGE) alone: not for one
-    that names no one, nor another plugin's, nor one naming the plugin itself, nor a word that is almost the page's.
-    On a liminal-libs before 1.66.0, which names no asker, every status is whole, as before."""
+    that names no one, nor another plugin's, nor one naming the plugin itself, nor a word that is almost the page's."""
     assert asking.asker() is None and nc.for_its_page() is False  # no one named
     for who, mine in ((asking.PAGE, True), (None, False), ("neighbour", False), ("mcp", False), ("namecheap", False),
                       ("PAGE", False), ("page ", False)):
@@ -225,10 +224,25 @@ def test_only_an_ask_that_names_its_page_is_its_page_s(monkeypatch):
     with nc.as_its_page():
         assert asking.asker() == asking.PAGE and nc.for_its_page() is True
     assert asking.asker() is None  # the asker before, put back
-    monkeypatch.setattr(nc, "asking", None)  # a library that hands no asker over
-    assert nc.for_its_page() is True
-    with nc.as_its_page():
-        assert nc.for_its_page() is True
+
+
+def test_a_library_that_names_no_asker_never_counts_as_its_page(attached, monkeypatch):
+    """0.3.9 (the user, 2026-12-01: "Raise floor to 1.66.0"): the plugin needs liminal-libs 1.66.0, whose
+    apps/asking.py names who asks. Were the module missing all the same (a library below the floor), no ask would be
+    its page's, not even one the page makes, nor the command line's: until now every one was."""
+    app, plugin, neighbour, fake = attached
+    assert app.from_page("refresh")["domains"] == 2  # the account read, as its page reads it
+    monkeypatch.setattr(nc, "asking", None)  # the module missing, as on a library before 1.66.0
+    assert nc.for_its_page() is False
+    with nc.as_its_page():  # nothing to name its page with
+        assert nc.for_its_page() is False
+    with asking.asking(asking.PAGE):  # the page's ask, which the plugin cannot hear
+        st = plugin.status()
+    assert st["tables"] == [] and st["forms"] == [] and "balance" not in st and "on its page alone" in st["lists"]
+    lines, errors = [], []
+    assert cli.main(["status"], plugin=plugin, out=lines.append, err=errors.append) == 0
+    printed = "\n".join(lines)
+    assert "balance" not in json.loads(printed) and "hypokrites.me" not in printed and errors == []
 
 
 def test_the_command_line_prints_the_status_its_page_draws_from_a_shell_that_names_no_one(attached):
