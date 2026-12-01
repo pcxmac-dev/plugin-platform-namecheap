@@ -8,10 +8,12 @@ anyone can send, and the API key did the rest: the domain itself pointed at an a
 removed, each with no second question (the one there is, for a zone with Dynamic DNS hosts, is only an argument). Its
 reads are asked only from its page too since 0.3.7 (closed by default: the account's key makes them; `present` and
 `status` alone are anyone's): the account, a domain's records and the balance. A status another plugin asks holds none
-of those (0.3.8). Asked through the library's own
-App (its ask names who asks as the platform's does), over the stand-in Namecheap and the stand-in resolver: nothing
-reaches Namecheap, a resolver or the network."""
+of those (0.3.8), nor does one that names no one (0.3.9, Monday list item 7), the command line naming its page.
+Asked through the library's own App (its ask names who asks as the platform's does), over the stand-in Namecheap and
+the stand-in resolver: nothing reaches Namecheap, a resolver or the network."""
 from __future__ import annotations
+
+import json
 
 import pytest
 
@@ -21,6 +23,8 @@ from conftest import HOME, settings_of  # noqa: E402 - after the skip, as each o
 from liminal_libs import internal  # noqa: E402
 from liminal_libs.apps import App, EnvironmentLogin, asking  # noqa: E402
 from liminal_libs.machines.plugin import MachinePlugin  # noqa: E402
+import plugin_platform_namecheap as nc  # noqa: E402
+import plugin_platform_namecheap.__main__ as cli  # noqa: E402
 from plugin_platform_namecheap import MACHINE  # noqa: E402
 
 CHANGES = ("set_record", "remove_record", "ddns_update")
@@ -71,8 +75,10 @@ class Platform(App):
             return self.ask("namecheap", hook, *args)
 
     def on_its_own(self, hook, *args):
-        """As the app's own code asks a hook."""
-        return self.ask("namecheap", hook, *args)
+        """As the app's own code asks a hook, or a program over HTTP whom the login does not show at the page: no one
+        named."""
+        with asking.asking(None):
+            return self.ask("namecheap", hook, *args)
 
 
 @pytest.fixture
@@ -160,7 +166,8 @@ def test_check_a_name_is_asked_only_from_its_page(attached):
 
 def test_its_own_code_asks_nothing_of_the_app_and_runs_as_before(attached):
     """The background's Dynamic DNS pass and the command line call the plugin's code themselves: not an ask, so no asker
-    is named and none is needed."""
+    is named and none is needed (but for the command line's status, which names its page to print what it draws:
+    0.3.9)."""
     app, plugin, neighbour, fake = attached
     assert asking.asker() is None
     (home,) = plugin.ddns_update(force=False)
@@ -183,11 +190,12 @@ def test_no_hook_is_left_undeclared():
     assert warnings is None or warnings(MACHINE) == []
 
 
-def test_a_status_another_plugin_asks_holds_no_domain_record_or_balance_and_its_page_s_holds_them_all(attached):
+def test_a_status_another_plugin_or_no_one_asks_holds_no_domain_record_or_balance_its_page_s_holds_all(attached):
     """0.3.8 (Liminal's complete review, item 14's P2-2): status is anyone's, but another plugin's ask of it (the MCP
     plugin's, for an agent you granted it) gets no balance, no domain and no zone's records, no table, form or action:
-    what domains, hosts and balance refuse it. Nothing is sent for it. Its page's status holds them all, and so does
-    one naming no one: the platform (0.42.1) draws the page from GET /api/machines/namecheap, which names no one."""
+    what domains, hosts and balance refuse it. Nothing is sent for it. Its page's status holds them all. 0.3.9 (Monday
+    list item 7; the user: "Yes, change it"): so does one naming no one, which was whole while the platform (0.42.1)
+    drew the page from GET /api/machines/namecheap naming no one; 0.42.2 names its page there."""
     app, plugin, neighbour, fake = attached
     assert app.from_page("refresh")["domains"] == 2  # the account read, as its page reads it
     app.from_page("ddns_update")
@@ -197,11 +205,42 @@ def test_a_status_another_plugin_asks_holds_no_domain_record_or_balance_and_its_
     secret = [whole["balance"].split()[0], "hypokrites.me", "example.net", "protonmail"]
     assert all(s in shown for s in secret)
     sent = len(fake.requests)
-    told = neighbour.wants("status")
-    assert told["present"] is True and told["valid"] is True and "on its page alone" in told["lists"]
-    assert told["tables"] == [] and told["forms"] == [] and told["actions"] == [] and "balance" not in told
-    said = repr(told)
-    assert [s for s in secret if s in said] == []  # no balance, domain (nor a host of one) or record
-    assert "its page" in told["summary"] and len(fake.requests) == sent  # nothing sent to answer it
-    assert app.on_its_own("status")["tables"] == whole["tables"]  # naming no one: the platform's page, today
+    for told in (neighbour.wants("status"), app.on_its_own("status")):  # another plugin; no one (a program's read)
+        assert told["present"] is True and told["valid"] is True and "on its page alone" in told["lists"]
+        assert told["tables"] == [] and told["forms"] == [] and told["actions"] == [] and "balance" not in told
+        said = repr(told)
+        assert [s for s in secret if s in said] == []  # no balance, domain (nor a host of one) or record
+        assert "its page" in told["summary"] and len(fake.requests) == sent  # nothing sent to answer it
+
+
+def test_only_an_ask_that_names_its_page_is_its_page_s(monkeypatch):
+    """0.3.9 (Monday list item 7): for_its_page is true for an ask naming its page (asking.PAGE) alone: not for one
+    that names no one, nor another plugin's, nor one naming the plugin itself, nor a word that is almost the page's.
+    On a liminal-libs before 1.66.0, which names no asker, every status is whole, as before."""
+    assert asking.asker() is None and nc.for_its_page() is False  # no one named
+    for who, mine in ((asking.PAGE, True), (None, False), ("neighbour", False), ("mcp", False), ("namecheap", False),
+                      ("PAGE", False), ("page ", False)):
+        with asking.asking(who):
+            assert nc.for_its_page() is mine, who
+    with nc.as_its_page():
+        assert asking.asker() == asking.PAGE and nc.for_its_page() is True
+    assert asking.asker() is None  # the asker before, put back
+    monkeypatch.setattr(nc, "asking", None)  # a library that hands no asker over
+    assert nc.for_its_page() is True
+    with nc.as_its_page():
+        assert nc.for_its_page() is True
+
+
+def test_the_command_line_prints_the_status_its_page_draws_from_a_shell_that_names_no_one(attached):
+    """0.3.9: python -m plugin_platform_namecheap status reads the account, then prints the status its page draws, as
+    before: it names its page for it, since a status naming no one now holds no domain, record or balance. The asker
+    before is put back after."""
+    app, plugin, neighbour, fake = attached
+    lines, errors = [], []
+    with asking.asking(None):  # a shell, as the platform's own code: no one named
+        assert cli.main(["status"], plugin=plugin, out=lines.append, err=errors.append) == 0
+        assert asking.asker() is None
+    st = json.loads("\n".join(lines))
+    assert st["balance"] and st["tables"] and "lists" not in st and errors == []
+    assert "hypokrites.me" in "\n".join(lines) and "example.net" in "\n".join(lines)
 

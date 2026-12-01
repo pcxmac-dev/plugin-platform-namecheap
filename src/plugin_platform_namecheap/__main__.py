@@ -18,14 +18,15 @@
 
 --json prints the answer as JSON. The platform asks the plugin's changes and availability only from its page
 (PAGE_ONLY_HOOKS, 0.3.4 and 0.3.5); this command line asks the platform nothing: it calls the same code in its own
-process, with this shell's settings, as before."""
+process, with this shell's settings, as before; its status as its page asks it (0.3.9), so it prints what the page
+draws."""
 from __future__ import annotations
 
 import argparse
 import json
 import sys
 
-from . import MACHINE, MAIL, report_words, when
+from . import MACHINE, MAIL, as_its_page, report_words, when
 from . import zone as zones
 from .api import NamecheapError
 
@@ -89,7 +90,8 @@ def main(argv: list[str] | None = None, plugin=None, out=None, err=None) -> int:
                     p.refresh()
                 except NamecheapError:
                     pass  # the status says it
-            answer = p.status()
+            with as_its_page():  # the status its page draws, asked as its page (0.3.9: a shell names no one)
+                answer = p.status()
             say(json.dumps(answer, indent=1))
             return 0
         if what == "domains":

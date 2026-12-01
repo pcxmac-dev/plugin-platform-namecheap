@@ -9,7 +9,7 @@ import inspect
 import pytest
 
 from conftest import HOME, FakeNamecheap, settings_of
-from plugin_platform_namecheap import ACCEPT, TYPES
+from plugin_platform_namecheap import ACCEPT, TYPES, as_its_page
 from plugin_platform_namecheap import zone as zones
 from plugin_platform_namecheap.api import NamecheapError
 from plugin_platform_namecheap.zone import Refusal
@@ -41,6 +41,14 @@ def zone_table(status: dict, domain="hypokrites.me") -> dict:
 def zone_forms(status: dict) -> list[dict]:
     """The forms that write a zone: every form but Check a name (0.3.6), which reads only."""
     return [f for f in status["forms"] if f["id"] != "check-name"]
+
+
+@pytest.fixture(autouse=True)
+def from_its_page():
+    """Each status here is the one its page draws: asked as its page (asking.PAGE), as liminal-platform 0.42.2 names
+    it (0.3.9: a status that names no one is not its page's). Who else asks, and what they get: test_who_asks.py."""
+    with as_its_page():
+        yield
 
 
 def forms_of(status: dict) -> dict:

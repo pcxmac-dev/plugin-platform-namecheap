@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.3.9 (2026-12-01)
+
+A status that names no one is no longer its page's (Monday list item 7; the user: "Yes, change it"). `for_its_page`
+took an ask naming no asker for the page's, since liminal-platform 0.42.1 drew the page from `GET
+/api/machines/namecheap` naming no one: any program on this PC reading that route got the balance, the domains and
+every zone's records as last read. liminal-platform 0.42.2 names its page there when its login shows you at it, so the
+page's status is told apart now.
+
+- **Only an ask that names its page** (`asking.asker() == asking.PAGE`) gets the balance, the tables, the forms and the
+  actions. One that names no one (a program's read, the platform's own code) gets what another plugin gets: whether it
+  is set up and works, the settings set by name and the `lists` line. Nothing is sent to answer either.
+- **The command line names its page** for `status` (`as_its_page`), so `python -m plugin_platform_namecheap status`
+  reads the account, then prints the status its page draws, as before, though the shell it runs in names no one. Its
+  other commands call the plugin's code as before.
+- On a library older than 1.66.0, which hands no asker over, every status is whole, as before.
+- Its page draws the account on liminal-platform 0.42.2 or newer: an older platform asks the page's status naming no
+  one, which now gets it without them.
+
+Tests: `for_its_page` is true for its page's ask alone (not for no one, another plugin, the plugin's own name or a word
+almost the page's), and for every ask on a library before 1.66.0; a status naming no one holds no balance, domain, host
+or record and sends nothing, as another plugin's; the command line prints its page's status from a shell that names no
+one. Each fails with its part undone. The suite's other tests ask as its page, as the platform's page does. No new
+requirement.
+
 ## 0.3.8 (2026-11-26)
 
 A status another plugin asks no longer hands out what the account's reads return: Liminal's complete review

@@ -11,7 +11,7 @@ import pytest
 
 import plugin_platform_namecheap.__main__ as cli
 from conftest import DDNS_PASSWORD, HOME, KEY, Pairs, settings_of
-from plugin_platform_namecheap import NOT_SET, RETRY_S
+from plugin_platform_namecheap import NOT_SET, RETRY_S, as_its_page
 from plugin_platform_namecheap.settings import read
 
 
@@ -22,6 +22,14 @@ def wait_until(test, seconds=5.0):
             return True
         time.sleep(0.02)
     return False
+
+
+@pytest.fixture(autouse=True)
+def from_its_page():
+    """Each status here is the one its page draws: asked as its page (asking.PAGE), as liminal-platform 0.42.2 names
+    it (0.3.9: a status that names no one is not its page's). Who else asks, and what they get: test_who_asks.py."""
+    with as_its_page():
+        yield
 
 
 def test_nothing_set_is_not_valid_and_names_the_variables(made):

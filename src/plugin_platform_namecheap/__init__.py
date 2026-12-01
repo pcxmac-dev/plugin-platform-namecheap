@@ -20,13 +20,15 @@ sets. Whether a name is free is the page's too (0.3.5, the user's choice of 2026
 choosing to Namecheap under your API key. Its other reads are asked only from its page too since 0.3.7 (`present` and `status` by anyone) (the account, a domain's records, the
 balance). The background and the command line call the same code themselves: those are not asks. Since 0.3.8 a status
 another plugin asks (the MCP plugin's, for an agent you granted it) holds none of what those reads return: no balance,
-no domains or records, no tables.
+no domains or records, no tables; since 0.3.9 neither does one that names no one (a program's read), the command line
+naming its page for its status.
 
     python -m plugin_platform_namecheap ip | status | domains | hosts DOMAIN | set DOMAIN HOST TYPE ADDRESS [--ttl N] [--mx N]
         | remove DOMAIN HOST TYPE [ADDRESS] | restore DOMAIN FILE | backups [DOMAIN] | check NAME... | balance | ddns [--now]
 """
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import threading
@@ -47,7 +49,7 @@ from . import zone as zones
 from .api import CHECK_MAX, LIMITER, TTL_DEFAULT, TTL_MAX, TTL_MIN, NamecheapApi, NamecheapError, Zone, shorten
 from .settings import API_KEY, API_USER, DDNS_HOSTS, DDNS_PASSWORD, KEYS, NAMES, Config
 
-__version__ = "0.3.8"
+__version__ = "0.3.9"
 REFRESH_S = 900.0  # the account read again at most this often while attached (or by Refresh)
 CONFIG_S = 30.0  # the settings asked of the login again after this long
 RETRY_S = 900.0  # a part that failed is taken as untried after this long while detached: attached again, it is tried again
@@ -79,13 +81,23 @@ ACCEPT = "accept_ddns_reset"  # the hooks' argument accepting a write over Dynam
 
 def for_its_page() -> bool:
     """Whether the status being answered is its page's (0.3.8; Liminal's complete review, item 14's P2-2): asked from
-    the page (asking.PAGE) or naming no one. Another plugin's ask is not: the MCP plugin's, for an agent you granted
-    this status, or any plugin's through the app. It gets the status without what only the page asks (domains, hosts,
-    balance: read with the account's key; the user, 2026-11-26, "Page-only"). A status that names no one stays whole:
-    liminal-platform 0.42.1 draws the plugin's page from GET /api/machines/namecheap, which asks it naming no one, so
-    the page cannot be told from it here until the platform names its page there."""
-    who = asking.asker() if asking is not None else None
-    return who is None or who == asking.PAGE
+    the page (asking.PAGE), and since 0.3.9 from the page alone (Monday list item 7; the user: "Yes, change it").
+    Another plugin's ask is not (the MCP plugin's, for an agent you granted this status, or any plugin's through the
+    app), and now neither is an ask that names no one: liminal-platform 0.42.2 names its page when its login shows you
+    there (GET /api/machines/namecheap and its other reads for the page), so a program's read and the platform's own
+    are told from the page's: they get the status without what only the page asks (domains, hosts, balance: read with
+    the account's key; the user, 2026-11-26, "Page-only"). The command line names its page for its status
+    (as_its_page). A liminal-libs before 1.66.0 names no asker at all: there every status is whole, as before."""
+    if asking is None:
+        return True
+    return asking.asker() == asking.PAGE
+
+
+def as_its_page():
+    """The block asked as its page asks (asking.PAGE), the asker before put back after it: the command line's status
+    (0.3.9), which prints what the page draws, though the shell it runs in names no one. Nothing with a liminal-libs
+    before 1.66.0, where every status is whole."""
+    return asking.asking(asking.PAGE) if asking is not None else contextlib.nullcontext()
 
 
 def mail_of(email_type: str | None) -> str:
@@ -199,7 +211,7 @@ class NamecheapPlugin(MachinePlugin):
     # requests as you and returns what the account holds, so another plugin's ask and an ask that names no one are
     # refused, and the platform asks its login whether you are at the page. `present` and `status` stay anyone's
     # (MachinePlugin's reads); a status another plugin asks holds none of what those reads return (0.3.8:
-    # for_its_page).
+    # for_its_page), nor one that names no one (0.3.9).
     PAGE_ONLY_HOOKS = (*PAGE_ONLY_HOOKS, "refresh", "domains", "hosts", "balance")
     keys = KEYS
     signup = "https://www.namecheap.com/support/api/intro/"
@@ -527,7 +539,7 @@ class NamecheapPlugin(MachinePlugin):
             return {"present": False, "valid": False, "why": NOT_SET, "summary": "not set up", "settingsNotSet": ", ".join(NAMES),
                     "tables": [], "actions": [], "forms": []}
         rt, now, attached = self._rt, self._clock(), self.app is not None
-        whole = for_its_page()  # another plugin's ask: what the account's reads hold left out (0.3.8)
+        whole = for_its_page()  # another plugin's ask, or no one's (0.3.9): what the account's reads hold left out
         with rt.lock:
             domains, balance, read = list(rt.domains or []), rt.balance, dict(rt.zones)
             refreshed_at, api_ok, api_error, api_error_at = rt.refreshed_at, rt.api_ok, rt.api_error, rt.api_error_at

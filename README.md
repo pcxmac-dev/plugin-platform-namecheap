@@ -131,11 +131,11 @@ to Namecheap under your API key; and `check_names(names)`, the same ask from the
 line call the code themselves: they are not asks. Since 0.3.8 a `status` another plugin asks (the MCP plugin's, for an
 agent you granted it, or any plugin's through the app) holds none of what those reads return: no balance, no domain,
 no zone's records, none of the page's tables, forms or actions, and a summary that names no domain or host; a `lists`
-line says where they are. The page's status holds them all. A status that names no one is whole too, since
-liminal-platform 0.42.1 draws the page from `GET /api/machines/namecheap`, which names no one: a program on this PC
-reading that route still sees them until the platform names its page there. The platform's check rests on its login's word that your browser is
-signed in, and a local login signs `secret` and `default` in with no password: it does not stop a program on this PC
-that signs itself in.
+line says where they are. The page's status holds them all. Since 0.3.9 a status that names no one holds none of
+them either: liminal-platform 0.42.2 names its page on `GET /api/machines/namecheap` when its login shows you there,
+so a program on this PC reading that route gets what another plugin gets, and the command line names its page for
+`status`. The platform's check rests on its login's word that your browser is signed in, and a local login signs
+`secret` and `default` in with no password: it does not stop a program on this PC that signs itself in.
 
 ## From the command line
 
